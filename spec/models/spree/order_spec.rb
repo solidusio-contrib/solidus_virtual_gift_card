@@ -232,6 +232,22 @@ describe Spree::Order do
         end
       end
 
+      context "there is a pending payment that exceeds the order total" do
+        let(:virtual_gift_card) { create(:redeemable_virtual_gift_card, amount: 50) }
+        let(:order) { create(:order_with_totals, line_items_price: order_total).tap(&:recalculate) }
+        let(:gift_card_codes) { [virtual_gift_card.redemption_code] }
+
+        before do
+          create(:payment, order:, state: "pending", amount: order_total + 10)
+        end
+
+        it "does not create a gift card payment" do
+          expect(subject).to be false
+          expect(order.errors.full_messages).to include(I18n.t('spree.virtual_gift_card.errors.payment_total_mismatch'))
+          expect(order.payments.gift_cards).to be_empty
+        end
+      end
+
       context "there are multiple gift cards" do
         context "they have been added sequentially" do
           let(:amount_difference) { 100 }

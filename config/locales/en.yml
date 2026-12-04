@@ -112,4 +112,5 @@ en:
       unable_to_void: 'Unable to void code: %{auth_code}'
       user_has_no_gift cards: User does not have any available gift cards
       errors:
+        payment_total_mismatch: Payment total does not match order total
         unable_to_fund: Unable to pay for order using gift card

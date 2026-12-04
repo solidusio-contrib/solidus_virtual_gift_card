@@ -58,7 +58,7 @@ module SolidusVirtualGiftCard
         # complete the order, which sends the order back to the 'payment' state.
         authorized_total = payments.pending.sum(:amount)
 
-        remaining_total = outstanding_balance - authorized_total
+        remaining_total = [outstanding_balance - authorized_total, 0].max
 
         if matching_gift_cards.any?
           payment_method = ::Spree::PaymentMethod::GiftCard.first
@@ -86,9 +86,13 @@ module SolidusVirtualGiftCard
 
         payments.reset
 
-        return unless payments.where(state: %w(checkout pending completed)).sum(:amount) != total
+        payments_total = payments.where(state: %w(checkout pending completed)).sum(:amount)
 
-        errors.add(:base, I18n.t('spree.virtual_gift_card.errors.unable_to_fund')) && (return false)
+        if payments_total < total
+          errors.add(:base, I18n.t('spree.virtual_gift_card.errors.unable_to_fund')) && (return false)
+        elsif payments_total > total
+          errors.add(:base, I18n.t('spree.virtual_gift_card.errors.payment_total_mismatch')) && (return false)
+        end
       end
 
       def matching_gift_cards
