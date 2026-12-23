@@ -9,9 +9,9 @@ describe "Gift Cards", type: :feature do
   let(:product) { gift_card.line_item.product }
   let!(:order) do
     create(:order_ready_to_ship,
-           number: "R100",
-           state: "complete",
-           line_items: [gift_card.line_item])
+      number: "R100",
+      state: "complete",
+      line_items: [gift_card.line_item])
   end
   let(:admin_user) { create(:admin_user) }
 
@@ -51,8 +51,8 @@ describe "Gift Cards", type: :feature do
   describe "lookup a gift card" do
     let(:gift_card) {
       create(:redeemable_virtual_gift_card,
-             recipient_name: "Daeva",
-             recipient_email: "dog@example.com")
+        recipient_name: "Daeva",
+        recipient_email: "dog@example.com")
     }
     let(:other_gift_card) { create(:redeemable_virtual_gift_card) }
     let(:order) { gift_card.line_item.order }
@@ -60,7 +60,17 @@ describe "Gift Cards", type: :feature do
     it "can lookup gift card by recipient email" do
       visit spree.admin_gift_cards_path
 
-      fill_in "q[recipient_email_cont]", with: gift_card.recipient_email
+      fill_in "q[recipient_email_i_cont]", with: gift_card.recipient_email
+      click_button "Lookup Gift Card"
+
+      expect(page).to have_content(gift_card.purchaser.email)
+      expect(page).not_to have_content(other_gift_card.purchaser.email)
+    end
+
+    it "can lookup gift card by recipient email regardless of case" do
+      visit spree.admin_gift_cards_path
+
+      fill_in "q[recipient_email_i_cont]", with: gift_card.recipient_email.upcase
       click_button "Lookup Gift Card"
 
       expect(page).to have_content(gift_card.purchaser.email)
@@ -70,7 +80,7 @@ describe "Gift Cards", type: :feature do
     it "can lookup gift card by order number" do
       visit spree.admin_gift_cards_path
 
-      fill_in "q[order_number_cont]", with: order.number
+      fill_in "q[order_number_i_cont]", with: order.number
       click_button "Lookup Gift Card"
 
       expect(page).to have_content(gift_card.purchaser.email)
