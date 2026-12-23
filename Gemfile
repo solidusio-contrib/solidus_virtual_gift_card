@@ -7,9 +7,7 @@ branch = ENV.fetch("SOLIDUS_BRANCH", "main")
 gem "solidus", github: "solidusio/solidus", branch: branch
 
 # The solidus_frontend gem has been pulled out since v3.2
-if branch >= "v3.2"
-  gem "solidus_frontend"
-elsif branch == "main"
+if branch == "main" || branch >= "v3.2"
   gem "solidus_frontend", github: "solidusio/solidus_frontend"
 else
   gem "solidus_frontend", github: "solidusio/solidus", branch: branch
@@ -17,7 +15,9 @@ end
 
 rails_version = ENV.fetch("RAILS_VERSION", "7.0")
 gem "rails", "~> #{rails_version}"
-gem "json", "< 3", require: false
+
+# ActiveSupport < 8.1 passes quirks_mode to JSON.generate, which json 3 rejects.
+gem "json", "< 3" if Gem::Version.new(rails_version) < Gem::Version.new("8.1")
 
 case ENV.fetch("DB", nil)
 when "mysql"
