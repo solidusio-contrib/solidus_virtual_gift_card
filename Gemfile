@@ -33,7 +33,7 @@ group :test do
 end
 
 if rails_version == "7.0"
-  gem "concurrent-ruby", "< 1.3.5"
+  gem "concurrent-ruby", "< 1.3.9"
 end
 
 if RUBY_VERSION >= "3.4"
